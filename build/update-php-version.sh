@@ -32,7 +32,18 @@ if ! [[ "$requested" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
   exit 1
 fi
 
-release=$(curl -fsSL --retry 3 "https://www.php.net/releases/index.php?json&version=${requested}")
+# releases/active.php is updated with the release announcement; the
+# index.php?json API can lag it by days. Use active.php when it has the
+# requested branch (or the requested release is that branch's latest), and
+# index.php for older releases and end-of-life branches.
+major=$(echo "$requested" | cut -d. -f1)
+branch=$(echo "$requested" | cut -d. -f1,2)
+release=$(curl -fsSL --retry 3 "https://www.php.net/releases/active.php" \
+  | jq -c --arg m "$major" --arg b "$branch" --arg r "$requested" \
+      '.[$m][$b] // empty | select(.version == $r or $b == $r)') || true
+if [ -z "$release" ]; then
+  release=$(curl -fsSL --retry 3 "https://www.php.net/releases/index.php?json&version=${requested}")
+fi
 
 version=$(echo "$release" | jq -r '.version // empty')
 if [ -z "$version" ]; then
