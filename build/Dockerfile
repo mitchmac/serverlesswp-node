@@ -1,5 +1,5 @@
 FROM amazonlinux:2023
-ARG PHP_VERSION=8.3.37
+ARG PHP_VERSION=8.3.38
 
 RUN yum -y groups install "Development tools" \
   && yum -y install \
@@ -30,7 +30,7 @@ RUN make install
 WORKDIR /work
 
 # https://www.php.net/downloads.php?os=linux&osvariant=linux-ubuntu&version=default&source=Y
-ARG PHP_SHA256=7837b43cd4e18db5deac21ee6f00866e4779a705f2e54faea83c8a6cf56fd1d8
+ARG PHP_SHA256=c0853c44dcd8e92ac47cba9083bd8543dee757256d35ffd90781f00bf42835c7
 RUN curl -fSL https://www.php.net/distributions/php-${PHP_VERSION}.tar.bz2 -o /work/php.tar.bz2 \
   && echo "${PHP_SHA256}  /work/php.tar.bz2" | sha256sum -c -
 
